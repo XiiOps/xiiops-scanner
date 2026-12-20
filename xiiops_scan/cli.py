@@ -64,7 +64,7 @@ def main(argv: list[str] | None = None) -> int:
                    "gcp: cloudsql, gke, logging; azure: mysql, postgres, aks, loganalytics")
     p.add_argument("--cost-explorer", action="store_true",
                    help="Also read extended-support charges already billed (Cost Explorer charges $0.01 per request; this makes 2–4)")
-    p.add_argument("--no-price-lookup", action="store_true", help="Skip the AWS Price List lookup used for ElastiCache")
+    p.add_argument("--no-price-lookup", action="store_true", help="Skip the AWS Price List lookups for RDS and ElastiCache prices (the 'now' and 'after the fix' columns then show '-')")
     p.add_argument("--out", default="reports", help="Output folder (default: ./reports)")
     p.add_argument("--today", help=argparse.SUPPRESS)  # for testing: YYYY-MM-DD
     p.add_argument("-v", "--verbose", action="store_true")
@@ -94,7 +94,8 @@ def main(argv: list[str] | None = None) -> int:
 
     stem = _write(result, a.company, a.out, result.account_id)
     t = totals(result)
-    print(f"Account {result.account_id}: {len(result.findings)} findings across {len(result.regions_scanned)} regions")
+    nf, nr = len(result.findings), len(result.regions_scanned)
+    print(f"Account {result.account_id}: {nf} finding{'s' if nf != 1 else ''} across {nr} region{'s' if nr != 1 else ''}")
     print(f"  Extra for old versions:   {money(t['charging_monthly'])}/month if left as they are"
           + (f" ({money(t['now_monthly'])} now → {money(t['after_monthly'])} after the fix)" if t['now_monthly'] else ""))
     if t["extra_so_far_items"]:
