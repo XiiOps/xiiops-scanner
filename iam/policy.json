@@ -1,0 +1,28 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadOnlyInventoryAndBilling",
+      "Effect": "Allow",
+      "Action": [
+        "eks:Describe*",
+        "eks:List*",
+        "rds:Describe*",
+        "rds:List*",
+        "elasticache:Describe*",
+        "lambda:GetFunction*",
+        "lambda:ListFunctions",
+        "logs:Describe*",
+        "logs:ListTagsForResource",
+        "cloudwatch:Describe*",
+        "cloudwatch:List*",
+        "cloudwatch:GetMetricData",
+        "ce:GetCostAndUsage",
+        "ce:GetCostForecast",
+        "tag:GetResources",
+        "sts:GetCallerIdentity"
+      ],
+      "Resource": "*"
+    }
+  ]
+}

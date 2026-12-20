@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "xiiops-scan"
+version = "0.3.1"
+description = "Read-only scan for hidden cloud fees on AWS, Google Cloud and Azure: extended-support charges, log and metric waste."
+license = { text = "Apache-2.0" }
+requires-python = ">=3.9"
+dependencies = ["boto3>=1.35.70"]
+
+[project.optional-dependencies]
+test = ["pytest", "moto[all]>=5"]
+
+[project.scripts]
+xiiops-scan = "xiiops_scan.cli:main"
+
+[tool.setuptools]
+packages = ["xiiops_scan"]

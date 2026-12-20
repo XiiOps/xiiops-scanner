@@ -1,0 +1,75 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Read-only IAM role that lets XiiOps scan this account for hidden AWS fees
+  (extended-support charges, log and metric waste). It can only list and
+  describe resources and read billing data. It cannot change anything, and it
+  cannot read log contents, database data or S3 objects. Delete this stack at
+  any time to remove access.
+
+Parameters:
+  XiiOpsAccountId:
+    Type: String
+    AllowedPattern: "^[0-9]{12}$"
+    Description: The AWS account ID XiiOps scans from (given to you by XiiOps).
+  ExternalId:
+    Type: String
+    MinLength: 16
+    MaxLength: 128
+    AllowedPattern: "^[A-Za-z0-9+=,.@:/_-]+$"
+    NoEcho: true
+    Description: The unique external ID XiiOps gave you. It stops anyone else from using this role.
+  RoleName:
+    Type: String
+    Default: XiiOpsReadOnlyScan
+    Description: Name of the role to create.
+
+Resources:
+  ScanRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Ref RoleName
+      Description: Read-only access for the XiiOps hidden-fee scan. Delete the stack to revoke.
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Sub "arn:${AWS::Partition}:iam::${XiiOpsAccountId}:root"
+            Action: sts:AssumeRole
+            Condition:
+              StringEquals:
+                sts:ExternalId: !Ref ExternalId
+      Policies:
+        - PolicyName: XiiOpsReadOnlyInventoryAndBilling
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: ReadOnlyInventoryAndBilling
+                Effect: Allow
+                Action:
+                  - eks:Describe*
+                  - eks:List*
+                  - rds:Describe*
+                  - rds:List*
+                  - elasticache:Describe*
+                  - lambda:GetFunction*
+                  - lambda:ListFunctions
+                  - logs:Describe*
+                  - logs:ListTagsForResource
+                  - cloudwatch:Describe*
+                  - cloudwatch:List*
+                  - cloudwatch:GetMetricData
+                  - ce:GetCostAndUsage
+                  - ce:GetCostForecast
+                  - tag:GetResources
+                  - sts:GetCallerIdentity
+                Resource: "*"
+      Tags:
+        - Key: purpose
+          Value: xiiops-hidden-fee-scan
+
+Outputs:
+  RoleArn:
+    Description: Send this ARN to XiiOps so the scan can start.
+    Value: !GetAtt ScanRole.Arn

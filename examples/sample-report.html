@@ -1,0 +1,198 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hidden-fee scan · Example Co (sample) · XiiOps</title><style>
+:root{--ink:#0B0F19;--muted:#4A5568;--faint:#5E6573;--line:#E3E8EF;--panel:#F6F8FB;--panel2:#EEF2F7;
+--teal:#007A8C;--cyan:#00F2FF;--tealsoft:#E6FCFE;--iris:#6D4AFF;--irissoft:#F0ECFF;
+--red:#B42318;--redsoft:#FEF3F2;--amber:#B54708;--ambersoft:#FFFAEB;--green:#067647;--greensoft:#ECFDF3;--blue:#175CD3;--bluesoft:#EFF8FF}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--teal)}
+.top{background:var(--ink);color:#fff}
+.top .in{max-width:1040px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:20px;letter-spacing:-.02em}
+.logo .x{color:#fff}.logo .o{color:var(--cyan)}
+.top .tag{font-size:12.5px;color:#C9D1DD}
+.top .tag a{color:var(--cyan);text-decoration:none;font-weight:600;margin-left:10px;white-space:nowrap}
+.hero{background:linear-gradient(180deg,#F3FBFD 0%,#fff 100%);border-bottom:1px solid var(--line)}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+.hero .wrap{padding-top:36px;padding-bottom:30px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--teal);background:var(--tealsoft);border:1px solid #BDEFF5;border-radius:999px;padding:4px 12px}
+h1{font-size:32px;line-height:1.15;margin:14px 0 8px;letter-spacing:-.025em}
+.meta{color:var(--muted);font-size:13.5px;display:flex;flex-wrap:wrap;gap:6px 14px}
+.meta span{display:inline-flex;align-items:center;gap:6px}
+.ro{color:var(--green);font-weight:600}
+h2{font-size:21px;letter-spacing:-.015em;margin:44px 0 6px}
+.lead{color:var(--muted);margin:0 0 16px;font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:26px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.card.main{grid-column:span 2;border-color:#FDA29B;background:linear-gradient(135deg,#fff 0%,var(--redsoft) 100%)}
+@media(max-width:520px){.card.main{grid-column:auto}}
+.card .v{font-size:30px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
+.card.main .v{font-size:38px}
+.card .v small{font-size:15px;font-weight:500;color:var(--muted);margin-left:2px}
+.card .l{color:var(--muted);font-size:13.5px;margin-top:6px}
+.red{color:var(--red)}.amber{color:var(--amber)}.green{color:var(--green)}.blue{color:var(--blue)}.teal{color:var(--teal)}
+.box{border:1px solid var(--line);border-radius:16px;overflow:hidden;overflow-x:auto;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--panel);color:var(--faint);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em}
+tr:last-child td{border-bottom:0}
+tr.total td{background:var(--panel);font-weight:700}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sub{color:var(--faint);font-size:12.5px;font-weight:400}
+.note{color:var(--faint);font-size:12.5px;margin-top:10px}
+.plan{list-style:none;padding:0;margin:0;counter-reset:n}
+.item{border:1px solid var(--line);border-radius:16px;padding:18px 18px 16px 64px;margin-bottom:12px;position:relative;counter-increment:n;background:#fff}
+.item:before{content:counter(n);position:absolute;left:18px;top:18px;width:30px;height:30px;border-radius:10px;background:var(--ink);color:var(--cyan);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+.item .row{display:flex;justify-content:space-between;gap:10px 18px;flex-wrap:wrap}
+.item .res{font-weight:650;font-size:15.5px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tagc{font-size:12px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:1px 8px}
+.pill{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.pill.red{background:var(--redsoft);color:var(--red)}.pill.amber{background:var(--ambersoft);color:var(--amber)}.pill.blue{background:var(--bluesoft);color:var(--blue)}
+.cost{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.detail{margin-top:10px}
+.facts{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px;font-size:13px;color:var(--muted)}
+.facts b{color:var(--ink);font-weight:600}
+.do{margin-top:12px;background:var(--tealsoft);border:1px solid #BDEFF5;border-radius:10px;padding:10px 12px;font-size:14px}
+.do b{color:var(--teal)}
+.notes{margin:10px 0 0;padding-left:18px;color:var(--faint);font-size:12.5px}
+.cta{margin-top:44px;background:var(--ink);color:#fff;border-radius:20px;padding:28px;position:relative;overflow:hidden}
+.cta:after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(0,242,255,.25),transparent 70%)}
+.cta h3{margin:0 0 6px;font-size:22px;letter-spacing:-.015em}
+.cta p{margin:0;color:#C9D1DD;max-width:620px}
+.cta ul{margin:14px 0 0;padding:0;list-style:none;display:grid;gap:6px;color:#E6EBF2;font-size:14px}
+.cta li:before{content:"✓";color:var(--cyan);font-weight:700;margin-right:8px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;position:relative;z-index:1}
+.btn{display:inline-block;text-decoration:none;font-weight:600;font-size:14.5px;border-radius:12px;padding:11px 18px}
+.btn.p{background:var(--cyan);color:var(--ink)}.btn.s{border:1px solid rgba(255,255,255,.25);color:#fff}
+.method{color:var(--muted);font-size:13.5px;padding-left:18px}.method li{margin-bottom:5px}
+footer{margin-top:56px;background:var(--ink);color:#C9D1DD;font-size:12.5px}
+footer .in{max-width:1040px;margin:0 auto;padding:26px 24px 34px;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+footer .logo{font-size:17px}footer .fine{max-width:560px;line-height:1.6}
+footer a{color:var(--cyan);text-decoration:none}
+code{font-size:12.5px;background:var(--panel);padding:1px 5px;border-radius:5px}
+@media(max-width:640px){
+.top .tag span{display:none}
+table.stack,table.stack tbody{display:block;width:100%}
+table.stack tr:first-child{display:none}
+table.stack tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}
+table.stack tr:last-child{border-bottom:0}
+table.stack td{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border:0;padding:4px 14px;text-align:right}
+table.stack td:before{content:attr(data-label);color:var(--faint);font-size:12.5px;font-weight:500;text-align:left}
+table.stack td:first-child{display:block;text-align:left;padding-top:6px}
+table.stack td:first-child:before{content:none}
+}
+@media print{.top,.cta,footer{-webkit-print-color-adjust:exact;print-color-adjust:exact}.item,.card,.box{break-inside:avoid}}
+</style></head><body>
+<header class="top"><div class="in"><a class="logo" href="https://xiiops.com/?utm_source=scanner&utm_medium=report&utm_campaign=hidden-fee-scan"><svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><defs>
+<linearGradient id="lc" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop stop-color="#12151D"/><stop offset="1" stop-color="#0A0C12"/></linearGradient>
+<linearGradient id="ls" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop stop-color="#00F2FF" stop-opacity=".55"/><stop offset="1" stop-color="#00F2FF" stop-opacity=".2"/></linearGradient></defs>
+<rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="url(#lc)" stroke="url(#ls)"/>
+<path d="M9 11l4.5 5L9 21" stroke="#00F2FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M16.5 21H23" stroke="#00F2FF" stroke-width="2.2" stroke-linecap="round"/></svg><span><span class="x">Xii</span><span class="o">Ops</span></span></a><div class="tag"><span>Hidden cloud fees, found and removed</span> <a href="https://xiiops.com/scan?utm_source=scanner&utm_medium=report&utm_campaign=hidden-fee-scan">Get them fixed →</a></div></div></header>
+<section class="hero"><div class="wrap">
+<span class="eyebrow">Hidden-fee scan report</span>
+<h1>Example Co (sample)</h1>
+<div class="meta"><span>AWS account 123456789012 · 1 region</span><span>Scanned 2026-12-20 20:50 UTC</span><span class="ro">● Read-only</span></div>
+<div class="cards">
+ <div class="card main"><div class="v red">$1,115<small>/mo</small></div><div class="l">Extra for old versions if they keep running as they are ($13,378 a year). The fix removes it.</div></div><div class="card"><div class="v">under $0.01</div><div class="l">Extra already paid for old versions (estimate, since each one was created or entered extended support)</div></div><div class="card"><div class="v amber">$1,186<small>/mo</small></div><div class="l">Extra starting or rising in the next 6 months</div></div>
+ <div class="card"><div class="v blue">$382<small>/mo</small></div><div class="l">Log and metric costs to review, up to <span class="green">$228</span> removable</div></div>
+ <div class="card"><div class="v">1</div><div class="l">Automatic upgrades AWS will do on its own schedule</div></div>
+</div>
+
+</div></section>
+<main class="wrap">
+<h2>What you pay now, and after the fix</h2><p class='lead'>Per month, for the resources already paying extra for an old version.</p><div class='box'><table class='stack'><tr><th>Resource</th><th class='num'>Now</th><th class='num'>After the fix</th><th class='num'>You save</th><th class='num'>Extra paid so far (est.)</th></tr><tr><td><b>RDS</b> · orders-pg12<div class='sub'>PostgreSQL 12 · us-east-1</div></td><td class='num' data-label='Now'>–</td><td class='num' data-label='After the fix'>–</td><td class='num green' data-label='You save'><b>$584</b></td><td class='num' data-label='Extra paid so far'><span>under $0.01<span class='sub' style='display:block'>over less than a minute</span></span></td></tr><tr><td><b>EKS</b> · prod-old<div class='sub'>Kubernetes 1.33 · us-east-1</div></td><td class='num' data-label='Now'>$438</td><td class='num' data-label='After the fix'>$73.00</td><td class='num green' data-label='You save'><b>$365</b></td><td class='num' data-label='Extra paid so far'><span>under $0.01<span class='sub' style='display:block'>over less than a minute</span></span></td></tr><tr><td><b>RDS</b> · legacy-mysql<div class='sub'>MySQL 8.0 · us-east-1</div></td><td class='num' data-label='Now'>–</td><td class='num' data-label='After the fix'>–</td><td class='num green' data-label='You save'><b>$146</b></td><td class='num' data-label='Extra paid so far'><span>under $0.01<span class='sub' style='display:block'>over less than a minute</span></span></td></tr><tr><td><b>ElastiCache</b> · old-cache<div class='sub'>Redis OSS 5.0.6 · us-east-1</div></td><td class='num' data-label='Now'>$44.68</td><td class='num' data-label='After the fix'>$24.82</td><td class='num green' data-label='You save'><b>$19.86</b></td><td class='num' data-label='Extra paid so far'><span>under $0.01<span class='sub' style='display:block'>over less than a minute</span></span></td></tr><tr class='total'><td>Total</td><td class='num' data-label='Now'>$483</td><td class='num' data-label='After the fix'>$97.82</td><td class='num green' data-label='You save'>$1,115</td><td class='num' data-label='Extra paid so far'>under $0.01</td></tr></table></div><p class='note'>Monthly figures are what each resource costs if it keeps running all month (730 hours) as it is set up today. &quot;So far&quot; counts from when it was created or entered extended support, whichever is later, so a resource created minutes ago has only paid cents so far. Storage and data transfer are not included because the fix does not change them.</p>
+<h2>Fix plan, in order</h2><p class="lead">Most urgent first. Each item has its cost, its date and what to do.</p>
+<ol class="plan"><li class="item"><div class="row"><div><div class="res">RDS · orders-pg12</div>
+<div class="tags"><span class="pill red">Charging now</span><span class='tagc'>us-east-1</span><span class='tagc'>PostgreSQL 12</span></div></div>
+<div class="cost red">$584/mo → $1,168/mo from 1 Mar 2027</div></div>
+<div class="detail">In extended support since 1 Mar 2025: $0.100 per vCPU-hour on top of the normal price. Reserved Instances do not cover it.</div>
+<div class="facts"><span>Surcharge doubles to the year-three rate: <b>1 Mar 2027</b></span><span>Under $0.01 extra so far, over less than a minute</span></div>
+<div class="do"><b>What to do:</b> Upgrade PostgreSQL 12 to a major version in standard support. Test on a snapshot first; Blue/Green Deployments keep the cut-over short.</div>
+<ul class="notes"><li>db.r6g.xlarge: 4 vCPUs.</li><li>Multi-AZ: the standby is charged too, so the surcharge is doubled.</li></ul></li>
+<li class="item"><div class="row"><div><div class="res">EKS · prod-old</div>
+<div class="tags"><span class="pill red">Charging now</span><span class='tagc'>us-east-1</span><span class='tagc'>Kubernetes 1.33</span></div></div>
+<div class="cost red">$365/mo</div></div>
+<div class="detail">In extended support since 29 Jul 2026. Control plane billed $0.60/hour instead of $0.10.</div>
+<div class="facts"><span>AWS upgrades the control plane automatically: <b>29 Jul 2027</b></span><span>Now <b>$438/mo</b> → after the fix <b class='green'>$73.00/mo</b></span><span>Under $0.01 extra so far, over less than a minute</span></div>
+<div class="do"><b>What to do:</b> Upgrade to 1.35 (2 minor versions, one at a time): check for removed Kubernetes APIs and update add-ons and node groups at each step.</div>
+<ul class="notes"><li>EKS bills each started cluster-hour, so a cluster that ran only minutes is still billed one full hour.</li></ul></li>
+<li class="item"><div class="row"><div><div class="res">RDS · legacy-mysql</div>
+<div class="tags"><span class="pill red">Charging now</span><span class='tagc'>us-east-1</span><span class='tagc'>MySQL 8.0</span></div></div>
+<div class="cost red">$146/mo → $292/mo from 1 Aug 2028</div></div>
+<div class="detail">In extended support since 1 Aug 2026: $0.100 per vCPU-hour on top of the normal price. Reserved Instances do not cover it.</div>
+<div class="facts"><span>Surcharge doubles to the year-three rate: <b>1 Aug 2028</b></span><span>Under $0.01 extra so far, over less than a minute</span></div>
+<div class="do"><b>What to do:</b> Upgrade MySQL 8.0 to a major version in standard support. Test on a snapshot first; Blue/Green Deployments keep the cut-over short.</div>
+<ul class="notes"><li>db.t3.medium: 2 vCPUs.</li><li>Some dates for this version were derived, not published by AWS yet; check before quoting.</li></ul></li>
+<li class="item"><div class="row"><div><div class="res">ElastiCache · old-cache</div>
+<div class="tags"><span class="pill red">Charging now</span><span class='tagc'>us-east-1</span><span class='tagc'>Redis OSS 5.0.6</span></div></div>
+<div class="cost red">$19.86/mo → $39.71/mo from 1 Feb 2028</div></div>
+<div class="detail">In extended support since 1 Feb 2026: an extra 80% on every node-hour.</div>
+<div class="facts"><span>Premium rises to 160%: <b>1 Feb 2028</b></span><span>Now <b>$44.68/mo</b> → after the fix <b class='green'>$24.82/mo</b></span><span>Under $0.01 extra so far, over less than a minute</span></div>
+<div class="do"><b>What to do:</b> Upgrade to Valkey or to Redis OSS 7. Valkey node prices are also lower than Redis OSS.</div>
+<ul class="notes"><li>1 × cache.t3.small node(s).</li><li>On-demand price $0.0340/node-hour from the AWS Price List API.</li></ul></li>
+<li class="item"><div class="row"><div><div class="res">ElastiCache · sessions</div>
+<div class="tags"><span class="pill amber">Fee starts soon</span><span class='tagc'>us-east-1</span><span class='tagc'>Redis OSS 6.2.6</span></div></div>
+<div class="cost amber">$91.10/mo from 1 Feb 2027</div></div>
+<div class="detail">Standard support ends 31 Jan 2027. Then an extra 80% applies to every node-hour.</div>
+<div class="facts"><span>Extended-support charges start: <b>1 Feb 2027</b></span></div>
+<div class="do"><b>What to do:</b> Upgrade to Valkey or to Redis OSS 7. Valkey node prices are also lower than Redis OSS.</div>
+<ul class="notes"><li>1 × cache.m5.large node(s).</li><li>On-demand price $0.1560/node-hour from the AWS Price List API.</li></ul></li>
+<li class="item"><div class="row"><div><div class="res">RDS · billing-pg14</div>
+<div class="tags"><span class="pill amber">Fee starts soon</span><span class='tagc'>us-east-1</span><span class='tagc'>PostgreSQL 14</span></div></div>
+<div class="cost amber">$146/mo from 1 Mar 2027</div></div>
+<div class="detail">Standard support ends 28 Feb 2027. AWS then enrolls it in extended support and starts charging.</div>
+<div class="facts"><span>Extended-support charges start: <b>1 Mar 2027</b></span></div>
+<div class="do"><b>What to do:</b> Upgrade PostgreSQL 14 to a major version in standard support. Test on a snapshot first; Blue/Green Deployments keep the cut-over short.</div>
+<ul class="notes"><li>db.m6g.large: 2 vCPUs.</li></ul></li>
+<li class="item"><div class="row"><div><div class="res">EKS · prod-next</div>
+<div class="tags"><span class="pill amber">Fee starts soon</span><span class='tagc'>us-east-1</span><span class='tagc'>Kubernetes 1.35</span></div></div>
+<div class="cost amber">$365/mo from 27 Mar 2027</div></div>
+<div class="detail">Standard support ends 27 Mar 2027. The cluster then moves to extended support by default.</div>
+<div class="facts"><span>Extended-support billing starts: <b>27 Mar 2027</b></span></div>
+<div class="do"><b>What to do:</b> Upgrade to 1.35: check for removed Kubernetes APIs and update add-ons and node groups at each step.</div>
+</li>
+<li class="item"><div class="row"><div><div class="res">Lambda · 1 function(s) on python3.9</div>
+<div class="tags"><span class="pill amber">Deadline</span><span class='tagc'>us-east-1</span><span class='tagc'>python3.9</span></div></div>
+<div class="cost amber">–</div></div>
+<div class="detail">Runtime deprecated on 15 Dec 2025: no more security patches from AWS.</div>
+<div class="facts"><span>Updates to these functions are blocked: <b>31 Aug 2027</b></span></div>
+<div class="do"><b>What to do:</b> Move these functions to a supported runtime and redeploy. No fee, but code fixes get blocked on the date shown.</div>
+<ul class="notes"><li>Functions: nightly-job.</li></ul></li>
+<li class="item"><div class="row"><div><div class="res">CloudWatch Logs · /ecs/api-prod</div>
+<div class="tags"><span class="pill blue">Review</span><span class='tagc'>us-east-1</span></div></div>
+<div class="cost blue">$300/mo (save up to $150)</div></div>
+<div class="detail">Ingesting about 600 GB a month (Standard class).</div>
+
+<div class="do"><b>What to do:</b> Check the log level and what your team actually searches. Drop DEBUG in production and filter noisy sources. Logs that are rarely read can go to a new Infrequent Access group at half the ingestion price.</div>
+<ul class="notes"><li>Based on the last 7 days of the IncomingBytes metric, scaled to a month.</li><li>Saving assumes these logs move to Infrequent Access, which needs a new log group (the class of an existing group cannot be changed) and lacks some features, such as metric filters and Live Tail.</li></ul></li>
+<li class="item"><div class="row"><div><div class="res">CloudWatch Logs · /ecs/api-prod</div>
+<div class="tags"><span class="pill blue">Review</span><span class='tagc'>us-east-1</span></div></div>
+<div class="cost blue">$78.00/mo (save up to $78.00)</div></div>
+<div class="detail">No retention set: 2,600 GB stored and growing, kept forever.</div>
+
+<div class="do"><b>What to do:</b> Set a retention period that matches how far back your team actually looks (often 30–90 days).</div>
+<ul class="notes"><li>Saving shown is the most you can remove; the real figure depends on how much stored data is older than the retention you choose.</li></ul></li>
+<li class="item"><div class="row"><div><div class="res">CloudWatch Metrics · 25 custom metrics</div>
+<div class="tags"><span class="pill blue">Review</span><span class='tagc'>us-east-1</span></div></div>
+<div class="cost blue">$4.50/mo</div></div>
+<div class="detail">25 custom metrics published in the last two weeks, about $4.50 a month.</div>
+
+<div class="do"><b>What to do:</b> Compare against the metrics your dashboards and alarms actually use, and stop publishing the rest (high-cardinality dimensions are the usual cause).</div>
+<ul class="notes"><li>Largest namespaces: App/Orders (25).</li></ul></li></ol>
+
+<section class="cta"><h3>Want these fees gone? We remove them for a fixed price.</h3><p>This scan found $1,115 a month in extra charges and $1,186 a month about to start. XiiOps plans and carries out the upgrades with you, safely, and keeps watching for the next deadline.</p>
+<ul><li>Fixed price, agreed before any work starts</li><li>Staging first, one version at a time, with a tested rollback</li><li>Changes delivered as code you own</li></ul>
+<div class="btns"><a class="btn p" href="https://xiiops.com/scan?utm_source=scanner&utm_medium=report&utm_campaign=hidden-fee-scan">Get these fixed</a><a class="btn s" href="https://xiiops.com/services/cost?utm_source=scanner&utm_medium=report&utm_campaign=hidden-fee-scan">How the fix works</a></div></section>
+<h2>How this was worked out</h2><ul class="method"><li>Read-only scan: list and describe calls only. Nothing was changed, and no log content or data was read.</li><li>Prices are AWS list prices for US East (N. Virginia); other regions can be slightly higher. Reserved Instances and Savings Plans do not cover extended-support charges.</li><li>RDS and Aurora vCPUs are taken from the instance size (large = 2, xlarge = 4, Nxlarge = 4N). Multi-AZ standbys are counted.</li><li>A month is 730 hours.</li><li>EKS dates: bundled table (verified 14 Dec 2026).</li><li>ElastiCache dates: bundled table (verified 14 Dec 2026).</li><li>Lambda runtime dates: bundled table (verified 14 Dec 2026).</li><li>RDS and Aurora dates: bundled table (verified 14 Dec 2026).</li></ul>
+
+</main>
+<footer><div class="in"><div><a class="logo" href="https://xiiops.com/?utm_source=scanner&utm_medium=report&utm_campaign=hidden-fee-scan"><svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><defs>
+<linearGradient id="lc" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop stop-color="#12151D"/><stop offset="1" stop-color="#0A0C12"/></linearGradient>
+<linearGradient id="ls" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse"><stop stop-color="#00F2FF" stop-opacity=".55"/><stop offset="1" stop-color="#00F2FF" stop-opacity=".2"/></linearGradient></defs>
+<rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="url(#lc)" stroke="url(#ls)"/>
+<path d="M9 11l4.5 5L9 21" stroke="#00F2FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M16.5 21H23" stroke="#00F2FF" stroke-width="2.2" stroke-linecap="round"/></svg><span><span class="x">Xii</span><span class="o">Ops</span></span></a><div style="margin-top:8px">Hidden cloud fees, found and removed.</div></div>
+<div class="fine">Figures are estimates from AWS list prices and your resource inventory; your invoice is the final word.<br><a href="https://xiiops.com/?utm_source=scanner&utm_medium=report&utm_campaign=hidden-fee-scan">xiiops.com</a> · <a href="mailto:support@xiiops.com">support@xiiops.com</a> · <a href="https://xiiops.com/scan?utm_source=scanner&utm_medium=report&utm_campaign=hidden-fee-scan">Get these fixed</a></div></div></footer>
+</body></html>
