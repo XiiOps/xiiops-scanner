@@ -74,7 +74,7 @@ def _now_after_text(f: Finding) -> str:
 
 
 def _charging_rows(r: ScanResult) -> list[Finding]:
-    return [f for f in r.findings if f.category == "version" and f.status == CHARGING and f.monthly_extra is not None]
+    return [f for f in r.findings if f.category == "version" and f.status == CHARGING and (f.monthly_extra or 0) > 0]
 
 
 RUN_RATE_NOTE = ("Monthly figures are what each resource costs if it keeps running all month (730 hours) as it is set up "
@@ -151,6 +151,15 @@ def to_markdown(r: ScanResult) -> str:
     return "\n".join(out) + "\n"
 
 
+def _table_totals(rows: list[Finding], t: dict) -> tuple[str, str, str]:
+    """Total now / after / so far for the table; '–' when some rows could not be priced."""
+    priced = all(f.monthly_now is not None and f.monthly_after is not None for f in rows)
+    now = money(sum(f.monthly_now for f in rows)) if priced else "–"
+    after = money(sum(f.monthly_after for f in rows)) if priced else "–"
+    so_far = small_money(t["extra_so_far"]) if t["extra_so_far_items"] else "–"
+    return now, after, so_far
+
+
 def _md_now_after(r: ScanResult, t: dict) -> list[str]:
     rows = _charging_rows(r)
     if not rows:
@@ -161,8 +170,8 @@ def _md_now_after(r: ScanResult, t: dict) -> list[str]:
         so_far = f"{small_money(f.extra_so_far)} over {ago(f.extra_so_far_hours)}" if f.extra_so_far is not None else "–"
         out.append(f"| {f.service} · {f.resource} | {money(f.monthly_now) if f.monthly_now is not None else '–'} | "
                    f"{money(f.monthly_after) if f.monthly_after is not None else '–'} | {money(f.monthly_extra)} | {so_far} |")
-    out.append(f"| **Total** | **{money(t['now_monthly'])}** | **{money(t['after_monthly'])}** | **{money(t['charging_monthly'])}** | "
-               f"**{small_money(t['extra_so_far'])}** |")
+    tn, ta, ts = _table_totals(rows, t)
+    out.append(f"| **Total** | **{tn}** | **{ta}** | **{money(t['charging_monthly'])}** | **{ts}** |")
     out += ["", RUN_RATE_NOTE, ""]
     return out
 
@@ -360,10 +369,11 @@ def _now_after_table(r: ScanResult, t: dict) -> str:
                  f"<td class='num' data-label='After the fix'>{money(f.monthly_after) if f.monthly_after is not None else '–'}</td>"
                  f"<td class='num green' data-label='You save'><b>{money(f.monthly_extra)}</b></td>"
                  f"<td class='num' data-label='Extra paid so far'>{so_far}</td></tr>")
-    body += (f"<tr class='total'><td>Total</td><td class='num' data-label='Now'>{money(t['now_monthly'])}</td>"
-             f"<td class='num' data-label='After the fix'>{money(t['after_monthly'])}</td>"
+    tn, ta, ts = _table_totals(rows, t)
+    body += (f"<tr class='total'><td>Total</td><td class='num' data-label='Now'>{tn}</td>"
+             f"<td class='num' data-label='After the fix'>{ta}</td>"
              f"<td class='num green' data-label='You save'>{money(t['charging_monthly'])}</td>"
-             f"<td class='num' data-label='Extra paid so far'>{small_money(t['extra_so_far'])}</td></tr>")
+             f"<td class='num' data-label='Extra paid so far'>{ts}</td></tr>")
     return (f"<h2>What you pay now, and after the fix</h2>"
             f"<p class='lead'>Per month, for the resources already paying extra for an old version.</p>"
             f"<div class='box'><table class='stack'>"

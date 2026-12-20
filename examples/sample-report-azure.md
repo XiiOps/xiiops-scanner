@@ -1,6 +1,6 @@
 # Hidden-fee scan · Example Co
 
-Azure subscription 00000000-example · scanned 2026-12-20 20:50 UTC
+Azure subscription 00000000-example · scanned 2026-12-17 09:00 UTC
 
 ## Summary
 
@@ -8,15 +8,6 @@ Azure subscription 00000000-example · scanned 2026-12-20 20:50 UTC
 - **vCores entering paid extended support within 6 months:** 3
 - **Log stores keeping data past the included period:** 1
 - **Automatic upgrades ahead:** 0
-
-## What you pay now, and after the fix
-
-| Resource | Now, per month | After the fix | You save | Extra paid so far (est.) |
-|---|---|---|---|---|
-| Azure Database for PostgreSQL · rg/legacy | – | – | $0.00 | – |
-| **Total** | **$0.00** | **$0.00** | **$0.00** | **under $0.01** |
-
-Monthly figures are what each resource costs if it keeps running all month (730 hours) as it is set up today. "So far" counts from when it was created or entered extended support, whichever is later, so a resource created minutes ago has only paid cents so far. Storage and data transfer are not included because the fix does not change them.
 
 ## Fix plan
 

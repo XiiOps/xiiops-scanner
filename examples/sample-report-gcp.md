@@ -1,6 +1,6 @@
 # Hidden-fee scan · Example Co
 
-Google Cloud project example-prod · scanned 2026-12-20 20:50 UTC
+Google Cloud project example-prod · scanned 2026-12-17 09:00 UTC
 
 ## Summary
 
@@ -14,9 +14,8 @@ Google Cloud project example-prod · scanned 2026-12-20 20:50 UTC
 | Resource | Now, per month | After the fix | You save | Extra paid so far (est.) |
 |---|---|---|---|---|
 | Cloud SQL · example-prod/orders | – | – | $409 | – |
-| GKE · example-prod/ext-old | – | – | $365 | – |
-| Cloud SQL · example-prod/tiny | – | – | $0.00 | – |
-| **Total** | **$0.00** | **$0.00** | **$774** | **under $0.01** |
+| GKE · example-prod/ext-old | $438 | $73.00 | $365 | – |
+| **Total** | **–** | **–** | **$774** | **–** |
 
 Monthly figures are what each resource costs if it keeps running all month (730 hours) as it is set up today. "So far" counts from when it was created or entered extended support, whichever is later, so a resource created minutes ago has only paid cents so far. Storage and data transfer are not included because the fix does not change them.
 
@@ -27,6 +26,7 @@ Monthly figures are what each resource costs if it keeps running all month (730 
    *Do:* Upgrade to PostgreSQL 16 or later, testing on a clone first.
 2. **GKE · example-prod/ext-old** (us-central1) — Charging now, $365/mo  
    Extended channel, past standard support since 12 Aug 2026: +$0.50 per cluster-hour.  
+   $438/mo now → $73.00/mo after the fix.  
    *Do:* Upgrade the control plane one minor version at a time, then the node pools.
 3. **Cloud SQL · example-prod/tiny** (us-central1) — Charging now, $0.00/mo  
    MySQL 5.7 is in paid extended support (db-f1-micro).  

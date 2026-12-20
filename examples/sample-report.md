@@ -1,12 +1,12 @@
 # Hidden-fee scan · Example Co (sample)
 
-AWS account 123456789012 · 1 region · scanned 2026-12-20 20:50 UTC
+AWS account 123456789012 · 1 region · scanned 2026-12-14 09:00 UTC
 
 ## Summary
 
 - **Extra for old versions, if they keep running as they are:** $1,115/month ($13,378/year). The fix removes it.
 - **Extra starting or rising within 6 months:** $1,186/month
-- **Extra already paid for old versions (estimate):** under $0.01
+- **Extra already paid for old versions (estimate):** $15,066
 - **Log and metric costs to review:** $382/month, of which up to $228 looks removable
 - **Automatic upgrades ahead:** 1
 
@@ -14,11 +14,11 @@ AWS account 123456789012 · 1 region · scanned 2026-12-20 20:50 UTC
 
 | Resource | Now, per month | After the fix | You save | Extra paid so far (est.) |
 |---|---|---|---|---|
-| RDS · orders-pg12 | – | – | $584 | under $0.01 over less than a minute |
-| EKS · prod-old | $438 | $73.00 | $365 | under $0.01 over less than a minute |
-| RDS · legacy-mysql | – | – | $146 | under $0.01 over less than a minute |
-| ElastiCache · old-cache | $44.68 | $24.82 | $19.86 | under $0.01 over less than a minute |
-| **Total** | **$483** | **$97.82** | **$1,115** | **under $0.01** |
+| RDS · orders-pg12 | $1,241 | $657 | $584 | $12,547 over 654 days |
+| EKS · prod-old | $438 | $73.00 | $365 | $1,662 over 138 days |
+| RDS · legacy-mysql | $196 | $49.64 | $146 | $650 over 136 days |
+| ElastiCache · old-cache | $44.68 | $24.82 | $19.86 | $207 over 316 days |
+| **Total** | **$1,919** | **$804** | **$1,115** | **$15,066** |
 
 Monthly figures are what each resource costs if it keeps running all month (730 hours) as it is set up today. "So far" counts from when it was created or entered extended support, whichever is later, so a resource created minutes ago has only paid cents so far. Storage and data transfer are not included because the fix does not change them.
 
@@ -26,19 +26,19 @@ Monthly figures are what each resource costs if it keeps running all month (730 
 
 1. **RDS · orders-pg12** (us-east-1) — Charging now, $584/mo → $1,168/mo from 1 Mar 2027  
    In extended support since 1 Mar 2025: $0.100 per vCPU-hour on top of the normal price. Reserved Instances do not cover it.  
-   Under $0.01 extra so far, over less than a minute.  
+   $1,241/mo now → $657/mo after the fix; about $12,547 extra so far, over 654 days.  
    *Do:* Upgrade PostgreSQL 12 to a major version in standard support. Test on a snapshot first; Blue/Green Deployments keep the cut-over short.
 2. **EKS · prod-old** (us-east-1) — Charging now, $365/mo  
    In extended support since 29 Jul 2026. Control plane billed $0.60/hour instead of $0.10.  
-   $438/mo now → $73.00/mo after the fix; under $0.01 extra so far, over less than a minute.  
+   $438/mo now → $73.00/mo after the fix; about $1,662 extra so far, over 138 days.  
    *Do:* Upgrade to 1.35 (2 minor versions, one at a time): check for removed Kubernetes APIs and update add-ons and node groups at each step.
 3. **RDS · legacy-mysql** (us-east-1) — Charging now, $146/mo → $292/mo from 1 Aug 2028  
    In extended support since 1 Aug 2026: $0.100 per vCPU-hour on top of the normal price. Reserved Instances do not cover it.  
-   Under $0.01 extra so far, over less than a minute.  
+   $196/mo now → $49.64/mo after the fix; about $650 extra so far, over 136 days.  
    *Do:* Upgrade MySQL 8.0 to a major version in standard support. Test on a snapshot first; Blue/Green Deployments keep the cut-over short.
 4. **ElastiCache · old-cache** (us-east-1) — Charging now, $19.86/mo → $39.71/mo from 1 Feb 2028  
    In extended support since 1 Feb 2026: an extra 80% on every node-hour.  
-   $44.68/mo now → $24.82/mo after the fix; under $0.01 extra so far, over less than a minute.  
+   $44.68/mo now → $24.82/mo after the fix; about $207 extra so far, over 316 days.  
    *Do:* Upgrade to Valkey or to Redis OSS 7. Valkey node prices are also lower than Redis OSS.
 5. **ElastiCache · sessions** (us-east-1) — Fee starts soon, $91.10/mo from 1 Feb 2027  
    Standard support ends 31 Jan 2027. Then an extra 80% applies to every node-hour.  

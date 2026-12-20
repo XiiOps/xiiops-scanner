@@ -204,6 +204,9 @@ def gke(run: Runner, project: str, today: date) -> list[Finding]:
                                       f"+${GKE_EXTENDED_EXTRA_PER_HOUR:.2f} per cluster-hour.",
                                action="Upgrade the control plane one minor version at a time, then the node pools.",
                                monthly_extra=GKE_EXTRA_MONTHLY, when=w.ext_end,
+                               monthly_now=round((GKE_MGMT_PER_HOUR + GKE_EXTENDED_EXTRA_PER_HOUR) * HOURS_PER_MONTH, 2),
+                               monthly_after=round(GKE_MGMT_PER_HOUR * HOURS_PER_MONTH, 2),
+                               hourly_extra=GKE_EXTENDED_EXTRA_PER_HOUR,
                                when_label="Google upgrades it automatically",
                                notes=["Google publishes these dates as estimates."], **base))
         elif extended and 0 < (w.std_end - today).days <= UPCOMING_DAYS:
