@@ -20,7 +20,8 @@
         "ce:GetCostAndUsage",
         "ce:GetCostForecast",
         "tag:GetResources",
-        "sts:GetCallerIdentity"
+        "sts:GetCallerIdentity",
+        "pricing:GetProducts"
       ],
       "Resource": "*"
     }

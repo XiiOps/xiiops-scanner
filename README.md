@@ -322,9 +322,10 @@ logs:Describe*, logs:ListTagsForResource
 cloudwatch:Describe*, cloudwatch:List*, cloudwatch:GetMetricData
 ce:GetCostAndUsage, ce:GetCostForecast      (only used with --cost-explorer)
 tag:GetResources, sts:GetCallerIdentity
+pricing:GetProducts                         (prices for "now" and "after the fix")
 ```
 
-The price lookups also use `pricing:GetProducts`. Without it, the scan still runs; "now" and "after the fix" for databases and caches show "–", and the report adds a scan note.
+If `pricing:GetProducts` is missing, the scan still runs; "now" and "after the fix" for databases and caches show "–", and the report adds a scan note.
 
 **Google Cloud:** the **Viewer** role (`roles/viewer`) on each project.
 

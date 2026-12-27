@@ -64,6 +64,7 @@ Resources:
                   - ce:GetCostForecast
                   - tag:GetResources
                   - sts:GetCallerIdentity
+                  - pricing:GetProducts
                 Resource: "*"
       Tags:
         - Key: purpose
