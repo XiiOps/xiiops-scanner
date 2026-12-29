@@ -6,6 +6,8 @@ Cloud providers keep old Kubernetes and database versions running after their su
 
 This tool lists those fees in your account. For each one, it shows what it costs now, what it would cost after the fix, the date the charge starts or rises, and what to do about it.
 
+It is made by [XiiOps](https://xiiops.com). The support dates it checks are also on the [cloud end-of-support calendar](https://xiiops.com/end-of-support-calendar).
+
 ![The top of a sample report](examples/sample-report.png)
 
 *The top of a sample report for a fictional company. To see the whole thing, download [`examples/sample-report.html`](examples/sample-report.html) and open it in a browser.*
