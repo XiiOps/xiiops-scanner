@@ -35,6 +35,7 @@ class ScanContext:
         self._rds_windows: dict[str, dict[str, L.Window]] = {}
         self._ec_prices: dict[tuple[str, str], float | None] = {}
         self._rds_prices: dict[tuple, float | None] = {}
+        self._os_prices: dict[tuple[str, str], float | None] = {}
 
     # ── helpers ────────────────────────────────────────────────────────────
 
@@ -170,6 +171,25 @@ class ScanContext:
             self.error(f"Price lookup failed for {node_type} in {region} ({type(e).__name__})")
         with self._lock:
             self._ec_prices[key] = price
+        return price
+
+    def opensearch_instance_price(self, region: str, instance_type: str) -> float | None:
+        """On-demand hourly price of one OpenSearch Service instance (no storage, no extended support)."""
+        key = (region, instance_type)
+        with self._lock:
+            if key in self._os_prices:
+                return self._os_prices[key]
+        price = None
+        try:
+            price = self._on_demand_price(
+                "AmazonES",
+                {"instanceType": instance_type, "regionCode": region},
+                lambda a: "ESInstance" in a.get("usagetype", "") and "ExtendedSupport" not in a.get("usagetype", ""),
+            )
+        except (ClientError, BotoCoreError, ValueError) as e:
+            self.error(f"Price lookup failed for {instance_type} in {region} ({type(e).__name__})")
+        with self._lock:
+            self._os_prices[key] = price
         return price
 
     _RDS_ENGINE = {

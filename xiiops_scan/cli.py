@@ -64,7 +64,7 @@ def main(argv: list[str] | None = None) -> int:
                    "gcp: cloudsql, gke, logging; azure: mysql, postgres, aks, loganalytics")
     p.add_argument("--cost-explorer", action="store_true",
                    help="Also read extended-support charges already billed (Cost Explorer charges $0.01 per request; this makes 2–4)")
-    p.add_argument("--no-price-lookup", action="store_true", help="Skip the AWS Price List lookups for RDS and ElastiCache prices (the 'now' and 'after the fix' columns then show '-')")
+    p.add_argument("--no-price-lookup", action="store_true", help="Skip the AWS Price List lookups for RDS, ElastiCache and OpenSearch prices (the 'now' and 'after the fix' columns then show '-')")
     p.add_argument("--out", default="reports", help="Output folder (default: ./reports)")
     p.add_argument("--today", help=argparse.SUPPRESS)  # for testing: YYYY-MM-DD
     p.add_argument("-v", "--verbose", action="store_true")

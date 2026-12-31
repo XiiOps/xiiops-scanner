@@ -15,7 +15,7 @@ from datetime import datetime, timedelta, timezone
 from . import lifecycle as L
 from .context import ScanContext
 from .model import CHARGING, FORCED, REVIEW, RISK, UPCOMING, Finding
-from .util import as_utc, fmt_date, gb, major_version, money, vcpus_for_instance_class
+from .util import as_utc, fmt_date, gb, major_version, money, nih_factor, vcpus_for_instance_class
 
 LOOKAHEAD_DAYS = 180  # flag fees and forced upgrades this far ahead
 H = L.HOURS_PER_MONTH
@@ -324,6 +324,95 @@ def scan_elasticache(ctx: ScanContext, region: str) -> list[Finding]:
     return out
 
 
+# ── OpenSearch Service ─────────────────────────────────────────────────────
+
+def _opensearch_action(engine: str, version: str) -> str:
+    """Shortest route off the fee, from AWS's supported upgrade paths."""
+    major, minor = (int(x) for x in version.split(".")[:2])
+    later = " All of these versions leave standard support on 7 Nov 2027, so plan OpenSearch 3.x as the lasting fix."
+    if engine == "Elasticsearch":
+        if major < 5:
+            return "AWS has no in-place upgrade from this version: move the data to a new domain on a version in standard support."
+        if major == 5:
+            return ("Upgrade to Elasticsearch " + ("" if minor == 6 else "5.6, then ") + "6.8 to stop the fee." + later)
+        if major == 6 and minor < 8:
+            return "Upgrade in place to Elasticsearch 6.8 to stop the fee." + later
+        if major == 7 and minor < 9:
+            return "Upgrade in place to Elasticsearch 7.10 or OpenSearch 1.3 to stop the fee." + later
+    elif (major, minor) < (1, 3):
+        return "Upgrade in place to OpenSearch 1.3 to stop the fee, then to 2.19." + later
+    elif major == 2 and minor < 11:
+        return "Upgrade in place to OpenSearch 2.19 to stop the fee." + later
+    return "Plan the move to OpenSearch 3.x, which has no end of standard support announced."
+
+
+def scan_opensearch(ctx: ScanContext, region: str) -> list[Finding]:
+    client = ctx.client("opensearch", region)
+    names = [d["DomainName"] for d in client.list_domain_names().get("DomainNames", [])]
+    today = ctx.today
+    out: list[Finding] = []
+
+    for i in range(0, len(names), 5):  # DescribeDomains takes up to five names
+        for d in client.describe_domains(DomainNames=names[i:i + 5]).get("DomainStatusList", []):
+            if d.get("Deleted"):
+                continue
+            engine, _, ver = d.get("EngineVersion", "").partition("_")
+            w = L.opensearch_window(engine, ver)
+            if not w or today > w.es_end:
+                continue
+            cfg = d.get("ClusterConfig") or {}
+            groups = [(int(cfg.get("InstanceCount") or 1), cfg.get("InstanceType", ""), "data")]
+            if cfg.get("DedicatedMasterEnabled"):
+                groups.append((int(cfg.get("DedicatedMasterCount") or 0), cfg.get("DedicatedMasterType", ""), "dedicated master"))
+            notes = [", ".join(f"{n} × {t} {kind}" for n, t, kind in groups) + " node(s)."]
+            estimated = len(groups) > 1
+            if estimated:
+                notes.append("AWS does not say whether dedicated master nodes pay the fee; they are counted here.")
+            if cfg.get("WarmEnabled"):
+                estimated = True
+                notes.append("UltraWarm nodes are not included in this figure.")
+
+            prices = [ctx.opensearch_instance_price(region, t) for _, t, _ in groups]
+            node_hour = sum(n * p for (n, _, _), p in zip(groups, prices)) if None not in prices else None
+            factors = [nih_factor(t) for _, t, _ in groups]
+            flat = (sum(n * f for (n, _, _), f in zip(groups, factors)) * L.OPENSEARCH_ES_PER_NIH
+                    if None not in factors else None)
+
+            base = dict(category="version", service="OpenSearch", resource=d["DomainName"], region=region,
+                        version=f"{engine} {ver}", source=L.SOURCES["opensearch"], notes=notes, estimated=estimated)
+            action = (_opensearch_action(engine, ver)
+                      + " Run the upgrade check first and test on a copy: an in-place upgrade cannot be undone.")
+
+            if today >= w.es_start:
+                full = bool(w.full_start and today >= w.full_start)
+                hourly = node_hour if full else flat
+                if full:
+                    detail = (f"In extended support since {fmt_date(w.es_start)}. Since {fmt_date(w.full_start)} the fee equals "
+                              "the instance price, so instances cost double. Storage is not affected.")
+                else:
+                    detail = (f"In extended support since {fmt_date(w.es_start)}: ${L.OPENSEARCH_ES_PER_NIH} per normalized "
+                              "instance hour on top of the instance price.")
+                if hourly is None:
+                    notes.append("Instance price not available, so the fee is not estimated.")
+                f = Finding(status=CHARGING, detail=detail, action=action,
+                            monthly_extra=round(hourly * H, 2) if hourly is not None else None,
+                            when=w.es_end, when_label="Extended support ends", **base)
+                if w.full_start and not full:
+                    f.when, f.when_label = w.full_start, "Fee rises to match the instance price"
+                    f.future_monthly_extra = round(node_hour * H, 2) if node_hour is not None else None
+                if hourly is not None:
+                    f.hourly_extra = round(hourly, 4)
+                    _price_now_after(f, node_hour * H if node_hour is not None else None)
+                out.append(f)
+            elif (w.es_start - today).days <= LOOKAHEAD_DAYS:
+                out.append(Finding(
+                    status=UPCOMING,
+                    detail=f"Standard support ends {fmt_date(w.es_start)}. Then a flat fee per normalized instance hour applies.",
+                    action=action, future_monthly_extra=round(flat * H, 2) if flat is not None else None,
+                    when=w.es_start, when_label="Extended-support charges start", **base))
+    return out
+
+
 # ── Lambda runtimes ────────────────────────────────────────────────────────
 
 
@@ -493,6 +582,7 @@ COLLECTORS = {
     "eks": scan_eks,
     "rds": scan_rds,
     "elasticache": scan_elasticache,
+    "opensearch": scan_opensearch,
     "lambda": scan_lambda,
     "logs": scan_logs,
     "metrics": scan_metrics,

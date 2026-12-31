@@ -150,6 +150,8 @@ def run_scan(session, *, company: str, regions: list[str] | None = None, service
 
     if "elasticache" in services:
         ctx.source("ElastiCache dates", f"bundled table (verified {L.LAST_VERIFIED:%d %b %Y})")
+    if "opensearch" in services:
+        ctx.source("OpenSearch dates", "bundled table (verified 31 Dec 2026)")
     if "lambda" in services:
         ctx.source("Lambda runtime dates", f"bundled table (verified {L.LAST_VERIFIED:%d %b %Y})")
 

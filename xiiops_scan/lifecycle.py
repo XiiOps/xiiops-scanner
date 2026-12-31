@@ -3,8 +3,8 @@
 The scanner prefers live data from AWS APIs where they exist:
   * EKS   -> eks:DescribeClusterVersions
   * RDS   -> rds:DescribeDBMajorEngineVersions
-The tables below are the fallback, and the only source for ElastiCache and
-Lambda (AWS has no lifecycle API for those).
+The tables below are the fallback, and the only source for ElastiCache,
+OpenSearch Service and Lambda (AWS has no lifecycle API for those).
 
 Every table was checked against the AWS page in its SOURCE entry on
 LAST_VERIFIED. Re-check the pages before changing anything here, and bump
@@ -29,6 +29,8 @@ SOURCES = {
     "rds_pricing": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/extended-support-charges.html",
     "elasticache": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/extended-support-versions.html",
     "elasticache_pricing": "https://aws.amazon.com/elasticache/pricing/",
+    "opensearch": "https://docs.aws.amazon.com/opensearch-service/latest/developerguide/what-is.html",
+    "opensearch_pricing": "https://aws.amazon.com/opensearch-service/pricing/",
     "lambda": "https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html",
     "cloudwatch_pricing": "https://aws.amazon.com/cloudwatch/pricing/",
 }
@@ -46,6 +48,10 @@ RDS_ES_PER_VCPU_HOUR_Y3 = 0.200
 
 ELASTICACHE_ES_PREMIUM_Y1_Y2 = 0.80  # 80% on top of the on-demand node-hour price
 ELASTICACHE_ES_PREMIUM_Y3 = 1.60
+
+# OpenSearch Service: flat fee per normalized instance hour (NIH). Older versions whose
+# extended support AWS prolonged pay 100% of the instance price instead (see OPENSEARCH).
+OPENSEARCH_ES_PER_NIH = 0.0065
 
 LOGS_INGEST_STANDARD_PER_GB = 0.50
 LOGS_INGEST_IA_PER_GB = 0.25
@@ -135,6 +141,53 @@ ELASTICACHE_REDIS = {
     "5": Window(D(2026, 1, 31), D(2026, 2, 1), D(2028, 2, 1), D(2029, 1, 31), source=SOURCES["elasticache"]),
     "6": Window(D(2027, 1, 31), D(2027, 2, 1), D(2029, 2, 1), D(2030, 1, 31), source=SOURCES["elasticache"]),
 }
+
+
+
+@dataclass(frozen=True)
+class SearchWindow:
+    """Support window for a range of OpenSearch Service engine versions.
+
+    es_start:    day standard support ends and the flat fee per NIH starts
+    full_start:  day the fee becomes equal to the instance price (None if it never does)
+    es_end:      end of extended support
+    """
+
+    engine: str
+    first: tuple[int, int]
+    last: tuple[int, int]
+    es_start: date
+    full_start: date | None
+    es_end: date
+
+
+# OpenSearch Service (AWS announcement of 7 Aug 2026; checked 31 Dec 2026)
+_OLD, _FULL, _NEXT = D(2025, 11, 7), D(2026, 11, 7), D(2027, 11, 7)
+OPENSEARCH = [
+    SearchWindow("Elasticsearch", (1, 5), (5, 5), _OLD, _FULL, _NEXT),
+    SearchWindow("Elasticsearch", (5, 6), (5, 6), _OLD, None, D(2028, 11, 7)),
+    SearchWindow("Elasticsearch", (6, 0), (6, 7), _OLD, _FULL, _NEXT),
+    SearchWindow("Elasticsearch", (6, 8), (6, 8), _NEXT, None, D(2030, 11, 7)),
+    SearchWindow("Elasticsearch", (7, 1), (7, 8), _OLD, _FULL, _NEXT),
+    SearchWindow("Elasticsearch", (7, 9), (7, 9), _NEXT, None, D(2028, 11, 7)),
+    SearchWindow("Elasticsearch", (7, 10), (7, 10), _NEXT, None, D(2030, 11, 7)),
+    SearchWindow("OpenSearch", (1, 0), (1, 2), _OLD, _FULL, _NEXT),
+    SearchWindow("OpenSearch", (1, 3), (1, 3), _NEXT, None, D(2030, 11, 7)),
+    SearchWindow("OpenSearch", (2, 3), (2, 9), _OLD, _FULL, _NEXT),
+    SearchWindow("OpenSearch", (2, 11), (2, 17), _NEXT, None, D(2028, 11, 7)),
+    SearchWindow("OpenSearch", (2, 19), (2, 19), _NEXT, None, D(2030, 11, 7)),
+]
+
+
+def opensearch_window(engine: str, version: str) -> SearchWindow | None:
+    try:
+        major, minor = (int(x) for x in version.split(".")[:2])
+    except ValueError:
+        return None
+    for w in OPENSEARCH:
+        if w.engine == engine and w.first <= (major, minor) <= w.last:
+            return w
+    return None
 
 
 @dataclass(frozen=True)

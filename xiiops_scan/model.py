@@ -15,7 +15,7 @@ REVIEW = "review"          # a cost worth reviewing, saving not certain
 @dataclass
 class Finding:
     category: str            # "version", "logs", "metrics"
-    service: str             # "EKS", "RDS", "Aurora", "ElastiCache", "Lambda", "CloudWatch Logs", "CloudWatch Metrics"
+    service: str             # "EKS", "RDS", "Aurora", "ElastiCache", "OpenSearch", "Lambda", "CloudWatch Logs", "CloudWatch Metrics"
     resource: str
     region: str
     status: str

@@ -22,6 +22,19 @@ def vcpus_for_instance_class(instance_class: str) -> int | None:
     return None
 
 
+_NIH_FACTOR = {"nano": 0.25, "micro": 0.5, "small": 1, "medium": 2, "large": 4, "xlarge": 8}
+
+
+def nih_factor(instance_type: str) -> float | None:
+    """Normalization factor for an OpenSearch instance type such as m7g.medium.search."""
+    parts = instance_type.split(".")
+    size = parts[1] if len(parts) > 1 else ""
+    if size in _NIH_FACTOR:
+        return _NIH_FACTOR[size]
+    m = re.fullmatch(r"(\d+)xlarge", size)
+    return int(m.group(1)) * 8.0 if m else None
+
+
 def major_version(engine: str, version: str) -> str:
     """Major version as AWS calendars name it."""
     if engine in ("postgres", "aurora-postgresql"):

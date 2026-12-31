@@ -37,7 +37,7 @@ It is made by [XiiOps](https://xiiops.com). The support dates it checks are also
 
 | Cloud | Old versions that cost extra | Logs and metrics |
 |---|---|---|
-| **AWS** | EKS clusters, RDS and Aurora databases, ElastiCache Redis OSS caches, Lambda runtimes | CloudWatch log groups with no retention, the log groups that ingest the most data, custom metric counts |
+| **AWS** | EKS clusters, RDS and Aurora databases, ElastiCache Redis OSS caches, OpenSearch and Elasticsearch domains, Lambda runtimes | CloudWatch log groups with no retention, the log groups that ingest the most data, custom metric counts |
 | **Google Cloud** | GKE clusters (Extended channel fees and automatic upgrades), Cloud SQL for MySQL and PostgreSQL | Cloud Logging buckets that keep logs longer than the free 30 days |
 | **Azure** | Azure Database for MySQL and PostgreSQL flexible servers, AKS clusters on Long-Term Support | Log Analytics workspaces that keep data longer than the included period |
 
@@ -256,7 +256,7 @@ Names for `--services`:
 
 | Cloud | Names |
 |---|---|
-| AWS | `eks`, `rds` (RDS and Aurora), `elasticache`, `lambda`, `logs` (CloudWatch Logs), `metrics` (CloudWatch custom metrics) |
+| AWS | `eks`, `rds` (RDS and Aurora), `elasticache`, `opensearch` (OpenSearch Service, including Elasticsearch domains), `lambda`, `logs` (CloudWatch Logs), `metrics` (CloudWatch custom metrics) |
 | Google Cloud | `cloudsql`, `gke`, `logging` |
 | Azure | `mysql`, `postgres`, `aks`, `loganalytics` |
 
@@ -267,7 +267,7 @@ Names for `--services`:
 | `--regions` | Scans only these regions. Faster if you know where your resources are. | Region codes, e.g. `us-east-1,eu-west-1` | Every region enabled for the account |
 | `--profile` | Uses a named profile from your AWS credentials. Not needed in CloudShell. | The profile name, e.g. `prod` | Your default credentials |
 | `--cost-explorer` | Also lists extended-support charges **already on your bill**, from Cost Explorer. AWS charges $0.01 per Cost Explorer request, and this makes 2 to 4. | Switch | Not read |
-| `--no-price-lookup` | Skips the AWS Price List lookups for database and cache prices. The extra fees are still shown, but "now" and "after the fix" for RDS and ElastiCache show "–". | Switch | Prices are looked up |
+| `--no-price-lookup` | Skips the AWS Price List lookups for database, cache and OpenSearch prices. "Now" and "after the fix" then show "–", and so do the ElastiCache and OpenSearch fees that are based on the node price. | Switch | Prices are looked up |
 | `--role-arn` | Scans **another** AWS account through a read-only role created there. See [section 12](#12-let-xiiops-run-it-for-you). | The role's ARN, e.g. `arn:aws:iam::123456789012:role/XiiOpsReadOnlyScan` | Scans the account you are signed in to |
 | `--external-id` | The secret code that role requires. Use it with `--role-arn`. | The External ID set when the role was created | |
 
@@ -319,6 +319,7 @@ xiiops-scan --cloud azure --all-subscriptions --azure-rate <rate> --company "Acm
 eks:Describe*, eks:List*
 rds:Describe*, rds:List*
 elasticache:Describe*
+es:ListDomainNames, es:DescribeDomains
 lambda:GetFunction*, lambda:ListFunctions
 logs:Describe*, logs:ListTagsForResource
 cloudwatch:Describe*, cloudwatch:List*, cloudwatch:GetMetricData
@@ -327,7 +328,7 @@ tag:GetResources, sts:GetCallerIdentity
 pricing:GetProducts                         (prices for "now" and "after the fix")
 ```
 
-If `pricing:GetProducts` is missing, the scan still runs; "now" and "after the fix" for databases and caches show "–", and the report adds a scan note.
+If `pricing:GetProducts` is missing, the scan still runs; "now" and "after the fix" show "–", fees based on a node price are not estimated, and the report adds a scan note.
 
 **Google Cloud:** the **Viewer** role (`roles/viewer`) on each project.
 
@@ -394,7 +395,8 @@ A month is counted as 730 hours. Prices are public list prices; Reserved Instanc
 - **EKS:** $0.60 per cluster-hour in extended support instead of $0.10, so $365 extra per cluster per month. AWS bills each started hour.
 - **RDS and Aurora:** $0.10 per vCPU-hour in years 1 and 2 of extended support, and $0.20 in year 3. vCPUs come from the instance size, and a Multi-AZ standby counts too. Aurora Serverless v2 is priced at its minimum capacity, so that figure is a lower bound.
 - **ElastiCache Redis OSS:** an extra 80% on the on-demand node price in years 1 and 2, and 160% in year 3.
-- **"Now" and "after the fix" prices** for databases and caches come from the AWS Price List API.
+- **OpenSearch Service:** since 7 Nov 2026 the fee on most older versions equals the on-demand instance price. Elasticsearch 5.6 pays $0.0065 per normalized instance hour. Data and dedicated master nodes are counted; UltraWarm nodes and storage are not.
+- **"Now" and "after the fix" prices** for databases, caches and OpenSearch domains come from the AWS Price List API.
 - **CloudWatch Logs:** $0.50 per GB ingested (Standard class), $0.25 per GB (Infrequent Access), $0.03 per GB-month stored. Ingestion uses the last 7 days, scaled to a month.
 - **Custom metrics:** from $0.30 per metric per month, with the first 10 free.
 - **Cloud SQL:** $0.07 per vCPU-hour in years 1 and 2 of extended support, and $0.14 in year 3 (Iowa list price), doubled for high availability.
